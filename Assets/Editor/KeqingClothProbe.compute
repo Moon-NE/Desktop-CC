@@ -1,0 +1,14 @@
+#pragma kernel Fit
+#include "../Shaders/MintGarmentClearance.cginc"
+
+struct Probe { float3 position,normal; float4 color; };
+StructuredBuffer<Probe> Samples;
+RWStructuredBuffer<float3> Fitted;
+uint PointCount;
+
+[numthreads(64,1,1)]
+void Fit(uint3 id:SV_DispatchThreadID){
+    if(id.x>=PointCount)return;
+    Probe p=Samples[id.x];
+    Fitted[id.x]=FitMintGarment(p.position,p.normal,p.color);
+}

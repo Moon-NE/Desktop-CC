@@ -1,0 +1,13 @@
+#pragma kernel PosedSurface
+#include "../Shaders/MintGarmentClearance.cginc"
+struct Sample {float3 position;float3 normal;float4 color;float2 tag;};
+StructuredBuffer<Sample> _In;
+RWStructuredBuffer<float3> _Out;
+uint _Start,_Count;
+[numthreads(64,1,1)]
+void PosedSurface(uint i:SV_DispatchThreadID){
+ if(i>=_Count)return;
+ uint index=_Start+i;
+ Sample v=_In[index];
+ _Out[index]=FitMintGarment(v.position,normalize(v.normal),v.color,v.tag);
+}
